@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SkyCast – Weather Viewer</title>
+
+<style>
+/* --------- GENERAL STYLING --------- */
+body {
+    margin: 0;
+    padding: 0;
+    font-family: "Poppins", sans-serif;
+    background-size: cover;
+    background-position: center;
+    transition: 0.5s;
+}
+
+/* Page containers */
+.page {
+    display: none;
+    height: 100vh;
+    width: 100%;
+    text-align: center;
+    padding-top: 120px;
+}
+
+/* Visible page */
+.show {
+    display: block;
+}
+
+/* --------- PAGE 1 --------- */
+#page1 {
+    background-image: url('https://images.unsplash.com/photo-1501630834273-4b5604d2ee31');
+    color: white;
+}
+#page1 h1 {
+    font-size: 4rem;
+    letter-spacing: 3px;
+    margin-bottom: 20px;
+    text-shadow: 2px 2px 10px black;
+}
+#enterBtn {
+    padding: 15px 40px;
+    font-size: 22px;
+    border: none;
+    border-radius: 30px;
+    background: #ffffffd9;
+    cursor: pointer;
+    transition: 0.3s;
+}
+#enterBtn:hover {
+    background: #ffe14a;
+}
+
+/* --------- PAGE 2 --------- */
+#page2 {
+    background-image: url('https://images.unsplash.com/photo-1504384308090-c894fdcc538d');
+    color: white;
+}
+.input-box {
+    margin-top: 40px;
+}
+input {
+    width: 280px;
+    padding: 12px;
+    font-size: 18px;
+    border-radius: 8px;
+    border: none;
+}
+#searchBtn, #backToPage1Btn {
+    padding: 12px 30px;
+    font-size: 18px;
+    border: none;
+    border-radius: 8px;
+    background: #ffd700;
+    cursor: pointer;
+    margin: 10px;
+}
+#errorMsg {
+    color: #ffeb3b;
+    margin-top: 20px;
+    font-size: 20px;
+}
+
+/* --------- PAGE 3 --------- */
+#page3 {
+    background-image: url('https://images.unsplash.com/photo-1501973801540-537f08ccae7b');
+    color: white;
+}
+
+/* Weather card */
+.weather-card {
+    width: 350px;
+    padding: 25px;
+    margin: auto;
+    margin-top: 40px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(8px);
+    box-shadow: 0px 0px 20px rgba(0,0,0,0.3);
+}
+.weather-card h2 {
+    margin-bottom: 10px;
+}
+.weather-card p {
+    font-size: 20px;
+    margin: 8px 0;
+}
+#backBtn {
+    margin-top: 30px;
+    padding: 12px 30px;
+    font-size: 18px;
+    background: #ffd700;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<!-- ============ PAGE 1 ============ -->
+<div id="page1" class="page show">
+    <h1>SkyCast</h1>
+    <h2>Your Stylish Weather Forecast</h2>
+    <button id="enterBtn">Enter SkyCast</button>
+</div>
+
+<!-- ============ PAGE 2 ============ -->
+<div id="page2" class="page">
+    <h1>Search Weather</h1>
+
+    <button id="backToPage1Btn">Back</button>
+
+    <div class="input-box">
+        <input type="text" id="cityInput" placeholder="Enter ..." />
+        <button id="searchBtn">Search</button>
+    </div>
+    <div id="errorMsg"></div>
+</div>
+
+<!-- ============ PAGE 3 ============ -->
+<div id="page3" class="page">
+    <h1>Weather Forecast</h1>
+    <div class="weather-card">
+        <h2 id="cityName"></h2>
+        <p id="temp"></p>
+        <p id="hum"></p>
+        <p id="cond"></p>
+    </div>
+    <button id="backBtn">Back</button>
+</div>
+
+
+<script>
+// --------- Updated Tamil Nadu Weather Data ---------
+const weatherData = [
+    { city: "chennai", temp: "34°C", humidity: "70%", condition: "Sunny" },
+    { city: "madurai", temp: "33°C", humidity: "65%", condition: "Hot" },
+    { city: "coimbatore", temp: "29°C", humidity: "60%", condition: "Cloudy" },
+    { city: "trichy", temp: "32°C", humidity: "68%", condition: "Sunny" },
+    { city: "salem", temp: "31°C", humidity: "55%", condition: "Partly Cloudy" },
+    { city: "erode", temp: "30°C", humidity: "58%", condition: "Clear" },
+    { city: "thoothukudi", temp: "35°C", humidity: "72%", condition: "Humid" },
+    { city: "tirunelveli", temp: "34°C", humidity: "70%", condition: "Sunny" },
+    { city: "vellore", temp: "30°C", humidity: "67%", condition: "Warm" },
+    { city: "kanchipuram", temp: "31°C", humidity: "65%", condition: "Clear" },
+    { city: "thanjavur", temp: "32°C", humidity: "68%", condition: "Sunny" },
+    { city: "dindigul", temp: "29°C", humidity: "66%", condition: "Cool Breeze" }
+];
+
+// --------- Navigation Functions ---------
+function showPage(pageID) {
+    document.querySelectorAll(".page").forEach(pg => pg.classList.remove("show"));
+    document.getElementById(pageID).classList.add("show");
+}
+
+document.getElementById("enterBtn").onclick = () => showPage("page2");
+document.getElementById("backToPage1Btn").onclick = () => showPage("page1");
+
+// --------- Search Weather ---------
+document.getElementById("searchBtn").onclick = () => {
+    const city = document.getElementById("cityInput").value.trim().toLowerCase();
+    const errorMsg = document.getElementById("errorMsg");
+
+    if (city === "") {
+        errorMsg.textContent = "⚠ Please enter a district name!";
+        return;
+    }
+
+    const result = weatherData.find(w => w.city === city);
+
+    if (!result) {
+        errorMsg.textContent = "❌ City not found! ";
+        return;
+    }
+
+    errorMsg.textContent = "";
+
+    // Fill data in Page 3
+    document.getElementById("cityName").textContent = result.city.toUpperCase();
+    document.getElementById("temp").textContent = "Temperature: " + result.temp;
+    document.getElementById("hum").textContent = "Humidity: " + result.humidity;
+    document.getElementById("cond").textContent = "Condition: " + result.condition;
+
+    showPage("page3");
+};
+
+// Back Button (Page 3)
+document.getElementById("backBtn").onclick = () => showPage("page2");
+</script>
+
+</body>
+</html>
+
